@@ -144,6 +144,90 @@ footer{text-align:center;margin-top:30px;color:#a88b99;font-size:12px}
  .subjects{gap:9px}
  h1{font-size:27px}
 }
+
+/* CUSTOM MODAL */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(45,30,40,.48);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  width:100%;
+  max-width:420px;
+  background:#fffafc;
+  border:1px solid #f0dce6;
+  border-radius:18px;
+  padding:23px;
+  box-shadow:0 15px 45px #0002;
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.modal-box h2{
+  margin:0 0 8px;
+  color:#a95e7e;
+  font-size:21px;
+}
+.modal-description{
+  font-size:13px;
+  color:#987d8a;
+  margin-bottom:18px;
+}
+.modal-field{margin-bottom:14px}
+.modal-field label{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  margin-bottom:6px;
+}
+.modal-field input,
+.modal-field textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ead7e0;
+  border-radius:9px;
+  background:white;
+  color:#59444e;
+  outline:none;
+}
+.modal-field input:focus,
+.modal-field textarea:focus{
+  border-color:#d58bab;
+}
+.modal-field textarea{
+  min-height:120px;
+  resize:vertical;
+}
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:20px;
+}
+.modal-actions button{
+  padding:10px 16px;
+  border-radius:8px;
+  font-weight:800;
+}
+.modal-cancel{
+  border:1px solid #ead7e0;
+  background:white;
+  color:#987d8a;
+}
+.modal-save{
+  border:0;
+  background:#a95e7e;
+  color:white;
+}
+  
 </style>
 </head>
 
@@ -233,6 +317,24 @@ footer{text-align:center;margin-top:30px;color:#a88b99;font-size:12px}
 <footer>Made with ♡ for your little learning journey.</footer>
 </main>
 
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h2 id="modalTitle">Edit Information 🌷</h2>
+    <p class="modal-description" id="modalDescription"></p>
+
+    <form id="modalForm">
+      <div id="modalFields"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel"
+          onclick="closeModal()">Cancel</button>
+        <button type="submit" class="modal-save"
+          id="modalSave">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+  
 <script>
 const KEY = 'studySpaceDataV2';
 
@@ -282,6 +384,48 @@ function escapeHTML(value){
   }[c]));
 }
 
+let modalCallback = null;
+
+function openModal(title, description, fields, callback, saveLabel){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalDescription').textContent=description||'';
+  document.getElementById('modalSave').textContent=saveLabel||'Save Changes';
+
+  document.getElementById('modalFields').innerHTML=fields.map((f,i)=>`
+    <div class="modal-field">
+      <label for="modalField${i}">${escapeHTML(f.label)}</label>
+      ${f.type==='textarea'
+        ? `<textarea id="modalField${i}" required>${escapeHTML(f.value)}</textarea>`
+        : `<input id="modalField${i}" type="text"
+             value="${escapeHTML(f.value)}" required>`}
+    </div>
+  `).join('');
+
+  modalCallback=callback;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  modalCallback=null;
+}
+
+document.getElementById('modalForm').addEventListener('submit',function(e){
+  e.preventDefault();
+
+  const fields=[...document.querySelectorAll('#modalFields input, #modalFields textarea')];
+  const values=fields.map(f=>f.value.trim());
+
+  if(values.some(v=>!v))return;
+
+  if(modalCallback)modalCallback(values);
+  closeModal();
+});
+
+function customConfirm(title,message,callback){
+  openModal(title,message,[],callback,'Confirm');
+}
+  
 function render(){
   document.getElementById('profileInfo').innerHTML=`
     <div class="info">🌸 Name: ${escapeHTML(data.profile.name)}</div>
@@ -315,61 +459,72 @@ function render(){
 }
 
 function editProfile(){
-  const fields=[
-    ['name','Enter your name:'],
-    ['school','Enter your school:'],
-    ['course','Enter your course:'],
-    ['level','Enter your grade or level:']
-  ];
-  fields.forEach(([key,label])=>{
-    const value=prompt(label,data.profile[key]);
-    if(value!==null && value.trim())data.profile[key]=value.trim();
+  openModal('My Information 🌷','Update your personal details.',[
+    {label:'Name',value:data.profile.name},
+    {label:'School',value:data.profile.school},
+    {label:'Course',value:data.profile.course},
+    {label:'Grade / Level',value:data.profile.level}
+  ],values=>{
+    ['name','school','course','level'].forEach((k,i)=>{
+      data.profile[k]=values[i];
+    });
+    saveData();render();
   });
-  saveData();render();
 }
 
 function editReminder(){
-  const value=prompt('Write your new daily reminder:',data.reminder);
-  if(value!==null && value.trim()){
-    data.reminder=value.trim();
+  openModal('Daily Reminder 🌷','Write something encouraging for yourself.',[
+    {label:'Your reminder',value:data.reminder,type:'textarea'}
+  ],values=>{
+    data.reminder=values[0];
     saveData();render();
-  }
+  });
 }
 
 function editMood(){
-  const value=prompt('How are you feeling about studying?',data.mood);
-  if(value!==null && value.trim()){
-    data.mood=value.trim();
+  openModal('Study Mood 🎧','Describe your current study mood.',[
+    {label:'Your mood',value:data.mood}
+  ],values=>{
+    data.mood=values[0];
     saveData();render();
-  }
+  });
 }
 
 function addSubject(){
-  const name=prompt('What is the name of your new subject?');
-  if(!name || !name.trim())return;
-  const icon=prompt('Choose an emoji for your subject:','📚');
-  data.subjects.push({
-    id:Date.now(),name:name.trim(),
-    icon:icon||'📚',notes:[]
-  });
-  saveData();render();
+  openModal('New Subject 📚','Create a new learning space.',[
+    {label:'Subject name',value:''},
+    {label:'Emoji',value:'📚'}
+  ],values=>{
+    data.subjects.push({
+      id:Date.now(),
+      name:values[0],
+      icon:values[1],
+      notes:[]
+    });
+    saveData();render();
+  },'Add Subject');
 }
 
 function renameSubject(id){
   const s=data.subjects.find(x=>x.id===id);
   if(!s)return;
-  const name=prompt('Rename this subject:',s.name);
-  if(name && name.trim()){
-    s.name=name.trim();saveData();render();
-  }
+
+  openModal('Rename Subject ✏️','Give your subject a new name.',[
+    {label:'Subject name',value:s.name}
+  ],values=>{
+    s.name=values[0];
+    saveData();render();
+  });
 }
 
 function deleteSubject(id){
   const s=data.subjects.find(x=>x.id===id);
   if(!s)return;
-  if(!confirm('Delete '+s.name+' and all its notes?'))return;
-  data.subjects=data.subjects.filter(x=>x.id!==id);
-  saveData();render();
+
+  customConfirm('Delete Subject?',`Delete ${s.name} and all its notes?`,()=>{
+    data.subjects=data.subjects.filter(x=>x.id!==id);
+    saveData();render();
+  });
 }
 
 function openSubject(id){
@@ -407,44 +562,49 @@ function renderNotes(){
 }
 
 function addNote(){
-  const title=prompt('Enter your note title:');
-  if(!title || !title.trim())return;
-  const content=prompt('Write your notes here:');
-  if(content===null)return;
-  const s=data.subjects.find(x=>x.id===currentSubject);
-  s.notes.push({
-    id:Date.now(),title:title.trim(),
-    content:content,done:false
-  });
-  data.sessions++;
-  saveData();render();renderNotes();
+  openModal('New Note 📝','Add your lesson or reviewer.',[
+    {label:'Note title',value:''},
+    {label:'Note content',value:'',type:'textarea'}
+  ],values=>{
+    const s=data.subjects.find(x=>x.id===currentSubject);
+    if(!s)return;
+
+    s.notes.push({
+      id:Date.now(),
+      title:values[0],
+      content:values[1],
+      done:false
+    });
+    data.sessions++;
+    saveData();render();renderNotes();
+  },'Save Note');
 }
 
 function editNote(id){
   const s=data.subjects.find(x=>x.id===currentSubject);
-  const n=s.notes.find(x=>x.id===id);
-  if(!n)return;
-  const title=prompt('Edit note title:',n.title);
-  if(title===null || !title.trim())return;
-  const content=prompt('Edit your notes:',n.content);
-  if(content===null)return;
-  n.title=title.trim();n.content=content;
-  saveData();render();renderNotes();
-}
+  if(!s)return;
 
-function toggleNote(id){
-  const s=data.subjects.find(x=>x.id===currentSubject);
   const n=s.notes.find(x=>x.id===id);
   if(!n)return;
-  n.done=!n.done;
-  saveData();render();renderNotes();
+
+  openModal('Edit Note ✏️','Update your learning material.',[
+    {label:'Note title',value:n.title},
+    {label:'Note content',value:n.content,type:'textarea'}
+  ],values=>{
+    n.title=values[0];
+    n.content=values[1];
+    saveData();render();renderNotes();
+  });
 }
 
 function deleteNote(id){
   const s=data.subjects.find(x=>x.id===currentSubject);
-  if(!confirm('Delete this note?'))return;
-  s.notes=s.notes.filter(n=>n.id!==id);
-  saveData();render();renderNotes();
+  if(!s)return;
+
+  customConfirm('Delete Note?','This note will be removed from your subject.',()=>{
+    s.notes=s.notes.filter(n=>n.id!==id);
+    saveData();render();renderNotes();
+  });
 }
 
 function showToolsMessage(){
