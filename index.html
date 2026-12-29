@@ -1,1 +1,395 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Space ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@600&display=swap');
+
+:root {
+  --pink: #e9b5ca;
+  --dark-pink: #a95e7e;
+  --cream: #fffaf7;
+  --soft: #f8edf2;
+  --text: #59444e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+}
+
+.banner {
+  height: 270px;
+  background:
+    linear-gradient(#69415a22, #69415a22),
+    url('study-banner.jpg') center 45% / cover;
+}
+
+.container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 0 25px 45px;
+}
+
+.brand {
+  margin-top: -25px;
+  position: relative;
+}
+
+.brand-icon {
+  background: #fff;
+  border: 5px solid white;
+  border-radius: 15px;
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 15px 0 8px;
+}
+
+.motto {
+  background: var(--soft);
+  border-left: 4px solid var(--pink);
+  padding: 10px 15px;
+  font-style: italic;
+  margin-bottom: 25px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 220px;
+  gap: 25px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #f0e3e9;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  font-size: 18px;
+  margin: 0 0 15px;
+}
+
+.profile-photo {
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+
+.info {
+  background: var(--soft);
+  padding: 9px;
+  margin: 7px 0;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.section-title {
+  font-size: 22px;
+  margin: 10px 0 15px;
+}
+
+.subjects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.subject {
+  border: 1px solid #f0e3e9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+  transition: transform .2s;
+}
+
+.subject:hover {
+  transform: translateY(-4px);
+}
+
+.subject-art {
+  height: 115px;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+  background: #f7e3ed;
+}
+
+.subject:nth-child(2) .subject-art { background: #f1e7f5; }
+.subject:nth-child(3) .subject-art { background: #f8e9df; }
+.subject:nth-child(4) .subject-art { background: #e9e9f5; }
+
+.subject-name {
+  padding: 12px;
+  font-weight: 800;
+}
+
+.subject-name small {
+  display: block;
+  font-weight: 500;
+  color: #a58b98;
+  margin-top: 3px;
+}
+
+.clock {
+  background: #f8dfeb;
+  padding: 20px 10px;
+  text-align: center;
+  border-radius: 9px;
+  margin-bottom: 15px;
+}
+
+#time {
+  font-size: 32px;
+  font-weight: 800;
+  color: #c65c8d;
+}
+
+#date {
+  font-size: 13px;
+  color: #96647c;
+}
+
+.stat {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 24px;
+  color: var(--dark-pink);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tool {
+  background: #fff7fa;
+  border: 1px solid #efdce5;
+  padding: 17px 10px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.tool span {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+.tool:hover {
+  background: #f5e1eb;
+}
+
+footer {
+  text-align: center;
+  margin-top: 35px;
+  color: #a88b99;
+  font-size: 12px;
+}
+
+@media(max-width: 850px) {
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+  }
+  .center-column {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media(max-width: 550px) {
+  .container { padding: 0 14px 30px; }
+  .banner { height: 190px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .center-column { grid-column: auto; }
+  .subjects { gap: 10px; }
+  h1 { font-size: 27px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="banner"></header>
+
+<main class="container">
+
+  <div class="brand">
+    <div class="brand-icon">🪴</div>
+    <h1>Study Space</h1>
+    <div class="motto">
+      ✨ A little space for learning and growing.
+    </div>
+  </div>
+
+  <div class="dashboard">
+
+    <aside>
+      <div class="panel">
+        <img src="study-banner.jpg" class="profile-photo" alt="Study room">
+
+        <h2>My Infos 🌷</h2>
+        <div class="info">🌸 Name: Gwen</div>
+        <div class="info">🏫 School: My School</div>
+        <div class="info">💗 Course: Accountancy</div>
+        <div class="info">📚 Level: Grade 11</div>
+      </div>
+
+      <div class="panel">
+        <h2>My Progress ♡</h2>
+        <div class="stat">
+          <strong id="completed">0</strong>
+          Completed lessons
+        </div>
+        <div class="stat">
+          <strong id="sessions">0</strong>
+          Study sessions
+        </div>
+      </div>
+    </aside>
+
+    <section class="center-column">
+      <div class="panel">
+        <h2>▦ Course Subjects</h2>
+        <h2 class="section-title">🐻 My Subjects</h2>
+
+        <div class="subjects">
+          <div class="subject">
+            <div class="subject-art">📊</div>
+            <div class="subject-name">
+              Accountancy
+              <small>Financial lessons</small>
+            </div>
+          </div>
+
+          <div class="subject">
+            <div class="subject-art">🧮</div>
+            <div class="subject-name">
+              Mathematics
+              <small>Formulas and exercises</small>
+            </div>
+          </div>
+
+          <div class="subject">
+            <div class="subject-art">📖</div>
+            <div class="subject-name">
+              English
+              <small>Reading and writing</small>
+            </div>
+          </div>
+
+          <div class="subject">
+            <div class="subject-art">🌍</div>
+            <div class="subject-name">
+              General Subjects
+              <small>Other learning materials</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🎀 My Study Tools</h2>
+        <div class="tools">
+          <button class="tool" onclick="alert('Flashcards coming soon!')">
+            <span>🗂️</span> Flashcards
+          </button>
+
+          <button class="tool" onclick="alert('Quiz generator coming soon!')">
+            <span>📝</span> Quizzes
+          </button>
+
+          <button class="tool" onclick="alert('Notes uploader coming soon!')">
+            <span>📂</span> Upload Notes
+          </button>
+
+          <button class="tool" onclick="alert('Practice exams coming soon!')">
+            <span>✏️</span> Practice Tests
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="clock">
+        <div id="time">00:00 AM</div>
+        <div id="date">Loading date...</div>
+      </div>
+
+      <div class="panel">
+        <h2>🌷 Daily Reminder</h2>
+        <p style="font-size:13px;line-height:1.7">
+          Small progress is still progress. Take your time and keep learning.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h2>🎧 Study Mood</h2>
+        <p style="font-size:13px">A cozy little corner for focused learning.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer>
+    Made with ♡ for your little learning journey.
+  </footer>
+
+</main>
+
+<script>
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById('time').textContent =
+    now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+
+  document.getElementById('date').textContent =
+    now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
